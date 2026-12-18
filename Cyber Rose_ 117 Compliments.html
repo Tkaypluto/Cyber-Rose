@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cyber Rose: 117 Compliments</title>
+<meta name="claude:search" content="A spinning neon cyberpunk rose built from layered petals with 117 compliments written as readable words on them. Includes a QR code generator that turns the current compliment, the page link or any custom text into a scannable code. Looks like a matrix style 3D particle animation with a glowing grid floor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#05020f;--pink:#ff2d95;--cyan:#19f2ff;--ink:#ece8ff;--dim:#9a94c8;--panel:rgba(12,5,32,.74)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+body{background:radial-gradient(ellipse at 50% 38%,#2b0a46 0%,#12041f 45%,var(--bg) 78%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+canvas#c{position:fixed;inset:0;touch-action:none;cursor:grab}
+header{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:none}
+h1{margin:0;font-size:clamp(22px,4.6vw,40px);font-weight:800;letter-spacing:.04em;color:var(--ink);text-shadow:2px 0 var(--pink),-2px 0 var(--cyan);animation:gl 4s infinite steps(1)}
+header p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+header b{color:var(--cyan);font-weight:600}
+@keyframes gl{0%,91%,100%{transform:none;text-shadow:2px 0 var(--pink),-2px 0 var(--cyan)}92%{transform:translate(-3px,1px);text-shadow:-5px 0 var(--pink),5px 0 var(--cyan)}95%{transform:translate(3px,-1px);text-shadow:4px 0 var(--cyan),-4px 0 var(--pink)}}
+.panel{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:flex-end;justify-content:space-between;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.card{pointer-events:auto;background:var(--panel);border:1px solid rgba(25,242,255,.4);border-radius:10px;padding:12px;backdrop-filter:blur(6px);box-shadow:0 0 22px rgba(255,45,149,.16),inset 0 0 16px rgba(25,242,255,.08)}
+.msg{flex:1;max-width:560px;min-width:0}
+.idx{font-size:12px;color:var(--cyan)}
+#line{margin:6px 0 10px;min-height:3.2em;font-size:clamp(16px,2.4vw,22px);line-height:1.4;color:#fff}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,45,149,.14);border:1px solid var(--pink);border-radius:6px;padding:7px 11px;cursor:pointer;min-height:34px}
+button:hover{background:rgba(255,45,149,.3)}
+button[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#05020f}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.qr{width:208px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#qr{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;box-shadow:0 0 0 3px var(--cyan),0 0 22px var(--cyan)}
+.qctl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:5px 8px;min-height:30px;font-size:12px}
+input{font:inherit;font-size:13px;width:100%;box-sizing:border-box;padding:7px 9px;color:var(--ink);background:rgba(5,2,15,.8);border:1px solid var(--cyan);border-radius:6px}
+input[hidden]{display:none}
+#qnote{font-size:11px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere}
+@media (max-width:640px){
+ .panel{flex-direction:column;align-items:stretch;gap:8px}
+ .msg{max-width:none;padding:10px}
+ #line{min-height:2.8em;margin:4px 0 8px}
+ .qr{width:auto;flex-direction:row;align-items:center;padding:10px}
+ #qr{width:96px;flex:none}
+}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A spinning rose made of letters from 117 compliments"></canvas>
+<header>
+ <h1>Cyber Rose</h1>
+ <p>117 compliments, <b id="built">0%</b> bloomed. Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan.</p>
+</header>
+<main class="panel" id="panel">
+ <section class="card msg">
+  <div class="idx" id="idx">001 / 117</div>
+  <p id="line"></p>
+  <div class="ctl">
+   <button id="prev" aria-label="Previous compliment">Prev</button>
+   <button id="play" aria-pressed="true">Auto play</button>
+   <button id="next" aria-label="Next compliment">Next</button>
+   <button id="rebuild">Rebuild rose</button>
+   <button id="reset">Reset view</button>
+  </div>
+ </section>
+ <section class="card qr">
+  <canvas id="qr" width="10" height="10" aria-label="QR code"></canvas>
+  <div class="qctl">
+   <div class="tabs">
+    <button data-m="comp" aria-pressed="true">This line</button>
+    <button data-m="page" aria-pressed="false">Page link</button>
+    <button data-m="custom" aria-pressed="false">Custom</button>
+   </div>
+   <input id="cu" type="text" placeholder="Type text or a link" hidden>
+   <input id="pl" type="text" value="https://claude.ai/artifact/GBgbcQ1MQSckDd78KifSFK" aria-label="Page link" hidden>
+   <button id="copy" hidden>Copy link</button>
+   <div id="qnote"></div>
+  </div>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+window.addEventListener('error',e=>{const p=document.querySelector('header p');if(p)p.textContent='Error: '+e.message});
+(function(){
+const C="You have such a warm presence; people feel at ease around you.|Your laugh is contagious.|You make everything feel lighter just by being there.|You’re one of the kindest people I know.|You have a way of making people feel safe.|Your sense of humor is incredible.|You’re a joy to be around.|You light up a room the moment you walk in.|You have such a good heart.|You’re so thoughtful. You notice the little things.|Your positivity is inspiring.|You’re so authentic, and that’s rare.|You’re so easy to talk to.|You make people feel like they matter.|Your generosity amazes me.|You have such a calming energy.|You’re braver than you realize.|Your kindness never goes unnoticed.|You have a beautiful way of seeing the world.|People are lucky to know you.|You’re incredibly smart.|I love the way your mind works.|You always have the best ideas.|You’re so talented at what you do.|Your work ethic is inspiring.|You handle challenges with such grace.|You’re so capable that nothing seems to stop you.|You’re a natural leader.|Your creativity blows me away.|You have great taste.|You give the best advice.|You’re so resourceful.|I admire how determined you are.|You make hard things look easy.|You have real wisdom.|Your curiosity is attractive.|You’re such a good listener.|You explain things so well.|You go after your dreams fearlessly.|You’ve accomplished so much, and you should be proud.|You look beautiful today.|Your smile is stunning.|You have the most beautiful eyes.|That color looks amazing on you.|You have incredible style.|Your hair looks gorgeous.|You look radiant.|Your eyes light up when you talk about things you love.|You have such an elegant presence.|That outfit suits you perfectly.|You look effortlessly put together.|You’re even more beautiful when you laugh.|Your confidence is so attractive.|You have a timeless kind of beauty.|You look so happy, and it suits you.|You always smell amazing.|You have a face that makes people feel welcome.|You look stunning in anything.|You carry yourself so gracefully.|You’re gorgeous inside and out.|You look strong and confident.|You always look so polished.|You have such beautiful, graceful hands.|You’re breathtaking.|You look like you belong on a magazine cover.|You have a magnetic personality.|You’re strong and gentle at the same time.|You’re so inspiring.|You speak with such quiet authority.|You’re unforgettable.|You make me want to be better.|You never give up on the people you love.|You’ve turned hard times into growth, and it shows.|You’re a force.|You never cease to amaze me.|You stand up for what’s right.|I admire how independent you are.|You’re the definition of class.|You make the world better.|You are enough, exactly as you are.|I’m so grateful to have you in my life.|You’re my favorite person to talk to.|Time with you always goes too fast.|You make me so happy.|I love how passionate you are.|You make ordinary moments special.|You’re the best friend anyone could ask for.|You’re such an amazing mom.|You make everything an adventure.|You teach me something new all the time.|You bring out the best in people.|I love how much you care about everyone.|You’re someone I can always count on.|You make me smile without even trying.|Being around you feels like home.|You’re the highlight of my day.|You deserve all the good things coming your way.|I love your spirit.|You inspire me every single day.|I’d choose your company any day.|You have a beautiful soul.|You’re the first person I want to tell good news to.|You’re so down to earth.|Everything you make tastes amazing.|You have the best energy.|You’re so organized and capable.|You’re a wonderful storyteller.|Your voice is so soothing.|You have a lovely way with words.|You’re a rare gem.|You make decisions with such clarity.|You’re charming without even trying.|You have a playful side that’s irresistible.|You’re one of a kind.|You have a gift for making people feel welcome in your home.|You’re doing an amazing job.|You’re simply wonderful, and I hope you know it.".split("|");
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),qc=$('qr'),qx=qc.getContext('2d');
+const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W,H,DPR,unit=2,cx=0,cy=0,fitH=300,fitW=170;
+/* ---- rose layout: layered petals, words wrapped inside each petal ---- */
+const LAY=[[0,.55,.8,1.02,8,.12],[.22,.8,.72,.9,7,.08],[.42,1.02,.62,.68,6,.03],[.62,1.2,.5,.44,5,-.03],[.82,1.35,.34,.2,4,-.05]];
+const HUES=[335,326,318,306,292];
+const WORDS=[];C.forEach((s,ci)=>{let p=0;s.split(' ').forEach(w=>{WORDS.push({t:w,ci,f:p/s.length});p+=w.length+1})});
+const CW=2.04,RS=4.4;
+function make(k){
+ const Rb=60*k;
+ const rad=(L,y)=>{const vv=clamp((y-L[0]*Rb)/((L[1]-L[0])*Rb),0,1);return Rb*(L[2]+(L[3]-L[2])*Math.pow(vv,1.4)+L[5]*Math.pow(Math.max(0,(vv-.75)/.25),2))};
+ const PET=[];let wi=0;
+ LAY.forEach((L,j)=>{
+  const n=L[4],yb=L[0]*Rb,yt=L[1]*Rb,y0=j?LAY[j-1][1]*Rb-.02*Rb:yb+.03*Rb,y1=yt-.07*Rb;
+  for(let i=0;i<n;i++){
+   const pe={j,phi:i*TAU/n+j*.55,wH:Math.PI/n*1.5,L,yb,yt,words:[]};
+   for(let y=y1;y>=y0&&wi<WORDS.length;y-=RS){
+    const r=rad(L,y),cap=Math.floor(r*1.8*Math.PI/n/CW);
+    const row=[];let used=0,w2=wi;
+    while(w2<WORDS.length){const l=WORDS[w2].t.length,need=used+(used?1:0)+l;if(need>cap)break;row.push([WORDS[w2],used?used+1:0]);used=need;w2++}
+    if(!row.length)continue;
+    const off=(cap-used)/2,ds=1,dr=(rad(L,y+ds)-rad(L,y-ds))/(2*ds);
+    row.forEach(([w,pos])=>{
+     const a=(off+pos+w.t.length/2-cap/2)*CW,phi=pe.phi+a/r,u=a/(r*pe.wH),cf=1-.1*u*u,rho=r*cf,cp=Math.cos(phi),sp=Math.sin(phi);
+     const dd=dr*cf,l=Math.hypot(dd,1);
+     pe.words.push({t:w.t,ci:w.ci,f:w.f,x:rho*cp,y,z:rho*sp,dx:-sp,dz:cp,ux:dd*cp/l,uy:1/l,uz:dd*sp/l,nx:cp/l,ny:-dd/l,nz:sp/l,
+      col:'hsl('+HUES[j]+',100%,80%)',ap:.22+.7*((w.ci+w.f)/117),hn:y/(1.35*Rb),spr:null,hs:null,wu:0});
+    });
+    wi=w2;
+   }
+   PET.push(pe);
+  }
+ });
+ return{PET,Rb,rad,ok:wi>=WORDS.length};
+}
+let rose;for(let k=.5;k<2.6;k+=.03){rose=make(k);if(rose.ok)break}
+const PET=rose.PET,Rb=rose.Rb,rad=rose.rad,TOPY=1.35*Rb;
+const STEM_TOP=-.25*Rb,FLOOR=STEM_TOP-90;
+const stemX=y=>5*Math.sin(y*.022);
+/* sprites: one pre-drawn image per word keeps the frame fast */
+function sprite(text,col){
+ const w=text.length*12+10,h=26,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.font='20px ui-monospace,Menlo,Consolas,monospace';x.textAlign='center';x.textBaseline='middle';
+ x.shadowColor=col;x.shadowBlur=4;x.fillStyle=col;x.fillText(text,w/2,h/2+1);return c;
+}
+const UP=CW/12;
+let maxAp=0;
+PET.forEach(pe=>{
+ pe.ap0=pe.words.length?Math.min(...pe.words.map(w=>w.ap))-.03:.95;
+ pe.words.forEach(w=>{w.spr=sprite(w.t,w.col);w.wu=w.spr.width*UP;w.hu=w.spr.height*UP;maxAp=Math.max(maxAp,w.ap)});
+ const pts=[],add=(u,v)=>{const vt=1-.3*u*u,y=pe.yb+(pe.yt-pe.yb)*v*vt,phi=pe.phi+u*pe.wH*(.8+.2*v),r=rad(pe.L,y)*(1-.1*u*u);pts.push(r*Math.cos(phi),y,r*Math.sin(phi))};
+ for(let i=0;i<=6;i++)add(-1,i/6);
+ pe.t0=pts.length/3-1;
+ for(let i=1;i<=10;i++)add(-1+i*.2,1);
+ pe.t1=pts.length/3-1;
+ for(let i=1;i<=6;i++)add(1,1-i/6);
+ for(let i=1;i<10;i++)add(1-i*.2,0);
+ pe.pts=pts;
+ const mid=(pe.yb+pe.yt)/2,r=rad(pe.L,mid);pe.c3=[r*Math.cos(pe.phi),mid,r*Math.sin(pe.phi)];
+ pe.edge='hsl('+HUES[pe.j]+',100%,62%)';pe.d=0;
+});
+{ // flat cap over the bud
+ const y=LAY[4][1]*Rb,r=LAY[4][3]*Rb,pts=[];
+ for(let i=0;i<20;i++){const a=i*TAU/20;pts.push(r*Math.cos(a),y,r*Math.sin(a))}
+ PET.push({j:4,words:[],pts,t0:-1,t1:-1,ap0:maxAp-.04,c3:[0,y,0],edge:'hsl(292,100%,62%)',d:0});
+}
+fitH=(TOPY-FLOOR)*.74;fitW=Math.max(2.75*Rb,110);
+const YOFF=-(TOPY/2-.2*(TOPY-FLOOR));
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;
+ cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+ const top=W<640?116:78,ph=$('panel').offsetHeight+8,avail=Math.max(200,H-top-ph);
+ unit=Math.min(avail/fitH,W/fitW);cx=W/2;cy=top+avail/2;
+}
+/* ---- state ---- */
+let Pg=0,building=true,buildStart=performance.now(),auto=true,active=0,lineStart=0,shown=-1,lastSwitch=0,rot=0,tilt=.3,zoom=1,panX=0,panY=0,drag=false,last=performance.now();
+const pad=n=>String(n).padStart(3,'0');
+function setActive(i,now){active=i;lineStart=now;lastSwitch=now;shown=-1;$('idx').textContent=pad(i+1)+' / 117';if(qMode==='comp')drawQR(C[i])}
+/* ---- QR system ---- */
+let qMode='comp';
+if(window.qrcode&&qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+function drawQR(text){
+ const note=$('qnote');
+ if(typeof qrcode==='undefined'){note.textContent='The QR library could not load. Check your connection and reload.';return}
+ if(!text){note.textContent='Type some text or a link to make a code.';qx.clearRect(0,0,qc.width,qc.height);return}
+ try{
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  const n=q.getModuleCount(),m=3,size=n+m*2,s=Math.max(2,Math.floor(320/size));
+  qc.width=qc.height=size*s;qx.fillStyle='#fff';qx.fillRect(0,0,qc.width,qc.height);qx.fillStyle='#0b0520';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))qx.fillRect((c+m)*s,(r+m)*s,s,s);
+  note.textContent=qMode==='comp'?'Scan to read compliment '+(active+1)+'.':qMode==='page'?'Scan with your phone to open the rose. Share the artifact first if the phone uses a different account.':'Scan to read your text.';
+ }catch(e){note.textContent='That text is too long for one QR code. Shorten it and try again.'}
+}
+function pageLink(){return $('pl').value.trim()}
+function refreshQR(){drawQR(qMode==='comp'?C[active]:qMode==='page'?pageLink():$('cu').value.trim())}
+function setMode(m){
+ qMode=m;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('cu').hidden=m!=='custom';$('pl').hidden=$('copy').hidden=m!=='page';refreshQR();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('cu').addEventListener('input',()=>refreshQR());
+$('pl').addEventListener('input',()=>refreshQR());
+$('copy').onclick=function(){
+ const v=$('pl').value.trim(),b=this;
+ const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1500)};
+ try{navigator.clipboard.writeText(v).then(ok,()=>{$('pl').select();document.execCommand('copy');ok()})}catch(e){$('pl').select();try{document.execCommand('copy');ok()}catch(e2){}}
+};
+/* ---- controls ---- */
+function finishBuild(now){building=false;Pg=1;lastSwitch=now}
+$('prev').onclick=()=>{const n=performance.now();if(building)finishBuild(n);setActive((active+116)%117,n)};
+$('next').onclick=()=>{const n=performance.now();if(building)finishBuild(n);setActive((active+1)%117,n)};
+$('play').onclick=function(){auto=!auto;this.setAttribute('aria-pressed',auto);this.textContent=auto?'Auto play':'Paused'};
+$('rebuild').onclick=()=>{building=true;Pg=0;buildStart=performance.now();setActive(0,buildStart)};
+const ptr=new Map(),clampZ=z=>clamp(z,.4,4);let btn=0;
+function resetView(){tilt=.3;zoom=1;panX=0;panY=0}
+$('reset').onclick=resetView;cv.addEventListener('dblclick',resetView);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});btn=e.button;drag=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{
+ const p=ptr.get(e.pointerId);if(!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(ptr.size===2){
+  const o=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1];
+  const d0=Math.hypot(p.x-o.x,p.y-o.y);
+  p.x=e.clientX;p.y=e.clientY;
+  const d1=Math.hypot(p.x-o.x,p.y-o.y);
+  if(d0>0)zoom=clampZ(zoom*d1/d0);
+  panX+=dx/2;panY+=dy/2;
+ }else{
+  p.x=e.clientX;p.y=e.clientY;
+  if(btn===2||btn===1||e.shiftKey){panX+=dx;panY+=dy}
+  else{rot+=dx*.01;tilt=clamp(tilt+dy*.008,-.6,1.5)}
+ }
+});
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size){drag=false;cv.style.cursor='grab'}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clampZ(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+addEventListener('resize',resize);
+
+/* ---- render ---- */
+let cr,sr,ct,st,sx,sy,sz,sf,uz=1;
+function pr(x,y,z){y+=YOFF;const x1=x*cr+z*sr,z1=-x*sr+z*cr,y1=y*ct+z1*st;sz=z1*ct-y*st;sf=420/(420+sz);sx=cx+panX+x1*uz*sf;sy=cy+panY-y1*uz*sf}
+function line(pts,n){ctx.beginPath();for(let i=0;i<n;i++){pr(pts[i*3],pts[i*3+1],pts[i*3+2]);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}ctx.stroke()}
+const stemPts=[];for(let i=0;i<=40;i++){const y=FLOOR+(STEM_TOP-FLOOR)*i/40;stemPts.push(stemX(y),y,0)}
+function leaf(by,ang,len,wid){
+ const pts=[],sx0=stemX(by);
+ for(let i=0;i<=10;i++){const u=i/10,l=len*u,w=wid*Math.pow(Math.sin(Math.PI*u),.9),ca=Math.cos(ang),sa=Math.sin(ang);
+  pts.push([sx0+ca*l,by+22*u-26*u*u,sa*l,-sa*w,0,ca*w])}
+ return pts;
+}
+const leaves=[leaf(FLOOR+28,.5,Rb*.6,11),leaf(FLOOR+58,3.7,Rb*.55,10)];
+function drawLeaf(L,g){
+ const n=Math.max(2,Math.round(g*10)+1);
+ ctx.beginPath();
+ for(let i=0;i<n;i++){const p=L[i];pr(p[0]+p[3]*g,p[1],p[2]+p[5]*g);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}
+ for(let i=n-1;i>=0;i--){const p=L[i];pr(p[0]-p[3]*g,p[1],p[2]-p[5]*g);ctx.lineTo(sx,sy)}
+ ctx.closePath();ctx.fillStyle='rgba(25,255,160,.12)';ctx.fill();ctx.stroke();
+ ctx.beginPath();for(let i=0;i<n;i++){const p=L[i];pr(p[0],p[1],p[2]);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}ctx.stroke();
+}
+const FILL='rgb(30,5,44)';
+function frame(now){
+ const dt=clamp((now-last)/1000,0,.05);last=now;
+ if(building){
+  Pg=clamp((now-buildStart)/9000,0,1);
+  if(auto){const a=clamp(Math.floor((Pg-.22)/.7*117),0,116);if(a!==active)setActive(a,now)}
+  if(Pg>=1)finishBuild(now);
+ }else if(auto&&now-lastSwitch>4200)setActive((active+1)%117,now);
+ if(!drag)rot+=dt*.35;
+ $('built').textContent=Math.round(Pg*100)+'%';
+ const len=C[active].length,n=clamp(Math.floor((now-lineStart)/16),0,len);
+ if(n!==shown){shown=n;$('line').textContent=C[active].slice(0,n)+(n<len?'\u258C':'')}
+ cr=Math.cos(rot);sr=Math.sin(rot);ct=Math.cos(tilt);st=Math.sin(tilt);uz=unit*zoom;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;ctx.lineJoin='round';
+ ctx.strokeStyle='rgba(25,242,255,.2)';ctx.lineWidth=1;ctx.beginPath();
+ for(let i=-6;i<=6;i++){
+  pr(i*40,FLOOR,-240);ctx.moveTo(sx,sy);pr(i*40,FLOOR,240);ctx.lineTo(sx,sy);
+  pr(-240,FLOOR,i*40);ctx.moveTo(sx,sy);pr(240,FLOOR,i*40);ctx.lineTo(sx,sy);
+ }
+ ctx.stroke();
+ const g1=clamp(Pg/.28,0,1),g2=clamp((Pg-.1)/.2,0,1);
+ ctx.strokeStyle='rgba(25,255,160,.16)';ctx.lineWidth=7;line(stemPts,Math.max(2,Math.round(g1*40)+1));
+ ctx.strokeStyle='#19ffa0';ctx.lineWidth=1.8;line(stemPts,Math.max(2,Math.round(g1*40)+1));
+ if(g2>0){ctx.strokeStyle='#2dffc4';ctx.lineWidth=1.2;leaves.forEach(L=>drawLeaf(L,g2))}
+ if(g1>=1){
+  ctx.strokeStyle='rgba(25,255,160,'+(.4*clamp((Pg-.28)/.1,0,1))+')';ctx.lineWidth=1;
+  for(let i=0;i<16;i++){const a=i*TAU/16;pr(stemX(STEM_TOP),STEM_TOP,0);ctx.beginPath();ctx.moveTo(sx,sy);pr(.74*Rb*Math.cos(a),.02*Rb,.74*Rb*Math.sin(a));ctx.lineTo(sx,sy);ctx.stroke()}
+ }
+ /* petals, far to near, each one hides what is behind it */
+ for(const p of PET){const c=p.c3,z1=-c[0]*sr+c[2]*cr;p.d=z1*ct-c[1]*st}
+ PET.sort((a,b)=>b.d-a.d);
+ const scan=(now/1000*.14)%1.3;
+ for(const pe of PET){
+  const e=clamp((Pg-pe.ap0)/.1,0,1);if(e<=0)continue;
+  const sc=.55+.45*e,pts=pe.pts,np=pts.length/3;
+  ctx.beginPath();
+  for(let i=0;i<np;i++){pr(pts[i*3]*sc,pts[i*3+1],pts[i*3+2]*sc);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}
+  ctx.closePath();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=e;ctx.fillStyle=FILL;ctx.fill();
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineWidth=5;ctx.strokeStyle=pe.edge;ctx.globalAlpha=.16*e;ctx.stroke();
+  ctx.lineWidth=1.3;ctx.globalAlpha=.9*e;ctx.stroke();
+  if(pe.t1>0){ctx.beginPath();for(let i=pe.t0;i<=pe.t1;i++){pr(pts[i*3]*sc,pts[i*3+1],pts[i*3+2]*sc);i>pe.t0?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}ctx.strokeStyle='#19f2ff';ctx.lineWidth=1.6;ctx.globalAlpha=.85*e;ctx.stroke()}
+  for(const g of pe.words){
+   const u=clamp((Pg-g.ap)/.06,0,1);if(u<=0)continue;
+   const nz2=(-g.nx*sr+g.nz*cr)*ct-g.ny*st,fc=-nz2;if(fc<.05)continue;
+   const off=Math.pow(1-u,3)*60;
+   pr(g.x+g.nx*off,g.y+g.ny*off-off*.5,g.z+g.nz*off);
+   const k=uz*sf,dx1=g.dx*cr+g.dz*sr,dz1=-g.dx*sr+g.dz*cr,dy1=dz1*st;
+   const ux1=g.ux*cr+g.uz*sr,uz1=-g.ux*sr+g.uz*cr,uy1=g.uy*ct+uz1*st;
+   ctx.setTransform(DPR*dx1*k,-DPR*dy1*k,-DPR*ux1*k,DPR*uy1*k,DPR*sx,DPR*sy);
+   const hot=g.ci===active,boost=building?0:Math.max(0,1-Math.abs(g.hn-scan)*14);
+   if(hot&&!g.hs)g.hs=sprite(g.t,'#ffffff');
+   ctx.globalAlpha=clamp(u*(.35+.65*Math.min(1,fc*1.5))+(hot?.5:0)+boost*.4,0,1);
+   ctx.drawImage(hot?g.hs:g.spr,-g.wu/2,-g.hu/2,g.wu,g.hu);
+  }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+ }
+ ctx.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+resize();setActive(0,performance.now());
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
